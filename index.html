@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="light" data-appmode="advanced" id="root">
+<head>
+<meta charset="UTF-8">
+<!-- FOUC防止: JS本体より前にモード・テーマをlocalStorageから即時適用 -->
+<script>
+(function(){
+  try {
+    var m=localStorage.getItem('ud_pdf_appmode');
+    if(m) document.documentElement.setAttribute('data-appmode',m);
+    var d=localStorage.getItem('ud_pdf_dark');
+    if(d==='1') document.documentElement.setAttribute('data-theme','dark');
+  } catch(e) {}
+})();
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
+<title>あんしんPDFサポーター｜UD教育社</title>
+
+<!-- PWA -->
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="PDFサポーター">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#4a52d4">
+<meta name="theme-color" content="#1a1a3e" media="(prefers-color-scheme: dark)">
+<!-- iOS スプラッシュ・アイコン -->
+<link rel="apple-touch-icon" href="icon-192.png">
+<!-- iOS スプラッシュ画像（splash/ フォルダに配置）
+     画像は背景色 #4a52d4 + 中央にアイコン配置で制作
+     ツール例: https://progressier.com/pwa-icons-and-ios-splash-screen-generator -->
+<link rel="apple-touch-startup-image" media="screen and (device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"  href="splash/splash-1290x2796.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"  href="splash/splash-1179x2556.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"  href="splash/splash-1170x2532.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"  href="splash/splash-1125x2436.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"  href="splash/splash-1242x2688.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"  href="splash/splash-828x1792.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"  href="splash/splash-1242x2208.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"  href="splash/splash-750x1334.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 768px) and (device-height: 1024px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="splash/splash-1536x2048.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 834px) and (device-height: 1112px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="splash/splash-1668x2224.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 834px) and (device-height: 1194px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="splash/splash-1668x2388.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="splash/splash-2048x2732.png">
+<!-- SW登録 — claudeusercontent等のサードパーティ環境では登録しない -->
+<script>
+(function(){
+  if(!('serviceWorker' in navigator)) return;
+  /* SW登録を許可しないホスト（プレビュー環境など）を除外 */
+  var blockedHosts = ['claudeusercontent.com','localhost','127.0.0.1'];
+  var host = location.hostname;
+  if(blockedHosts.some(function(h){ return host === h || host.endsWith('.'+h); })) return;
+  window.addEventListener('load', function(){
+    navigator.serviceWorker.register('sw.js', {scope: './'})
+      .then(function(reg){ console.log('SW registered:', reg.scope); })
+      .catch(function(e){ console.warn('SW:', e); });
+  });
+})();
+</script>
+
+<!-- SEO・OGP -->
+<meta name="description" content="PDFをえらんで・よんで・かける学習支援ツール。子ども・シニア向けユニバーサルデザイン。音声読み上げ・手書きメモ・文字サイズ調整対応。">
+<meta name="author" content="株式会社UD教育社">
+<meta name="robots" content="index,follow">
+<meta property="og:type" content="website">
+<meta property="og:title" content="あんしんPDFサポーター｜UD教育社">
+<meta property="og:description" content="PDFをえらんで・よんで・かける学習支援ツール。子ども・シニア向けユニバーサルデザイン。音声読み上げ・手書きメモ対応。">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:image" content="ogp.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="ogp.png">
+<meta name="twitter:title" content="あんしんPDFサポーター｜UD教育社">
+<meta name="twitter:description" content="PDFをえらんで・よんで・かける学習支援ツール。子ども・シニア向けUDデザイン。">
+<link rel="canonical" href="https://anshin-pdf.ud-education.com/">
+<meta property="og:url" content="https://anshin-pdf.ud-education.com/">
+<meta property="og:site_name" content="あんしんPDFサポーター｜UD教育社">
+
+<!-- Google Search Console -->
+<!-- ★ <meta name="google-site-verification" content="YOUR_CODE"> をここに -->
+
+
+<!-- スキップリンク -->
+
+<!-- スタイルシート -->
+<!-- 外部リソースへの事前接続（パフォーマンス改善） -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdnjs.cloudflare.com">
+<link rel="preload" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;800&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;800&display=swap"></noscript>
+<link rel="stylesheet" href="style.css">
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.4.168/pdf.min.js" integrity="sha512-vBNlMNbWT6OTkILIiYGdlIHxQmmFCumYoFmBCBPMxibLEzGtH+7R7m1EWo4b3LNHnMHB/bTZikyHNM8yByuog==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+
+<!-- Google Search Console 確認コード
+     ★ Search Console でサイト登録後、下の YOUR_CODE を置き換えてください
+     <meta name="google-site-verification" content="YOUR_CODE"> -->
+
+<!-- 構造化データ（JSON-LD） -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "あんしんPDFサポーター",
+      "url": "https://anshin-pdf.ud-education.com/",
+      "description": "PDFをえらんで・よんで・かける学習支援ツール。子ども・シニア向けユニバーサルデザイン。音声読み上げ・手書きメモ対応。",
+      "applicationCategory": "EducationApplication",
+      "operatingSystem": "iOS, Android, Windows, macOS",
+      "inLanguage": "ja",
+      "isAccessibleForFree": true,
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "JPY" },
+      "publisher": {
+        "@type": "Organization",
+        "name": "株式会社UD教育社",
+        "url": "https://anshin-pdf.ud-education.com/",
+        "email": "info@ud-education.com"
+      },
+      "accessibilityFeature": [
+        "readingOrder", "alternativeText", "largePrint",
+        "highContrast", "audioDescription"
+      ]
+    }
+  ]
+}
+</script>
+
+<!-- GA4 — Cookie同意後に動的ロード -->
+<script>const GA_ID='GA_MEASUREMENT_ID';/* ★ G-XXXXXXXXXXに書き換え */</script>
+
+
+<!-- Sentry: sentry.io でDSN取得後に下部スクリプトのYOUR_SENTRY_DSNを差し替えてください -->
+<!-- Content-Security-Policy はサーバーヘッダー（netlify.toml）で設定 -->
+<!-- 以下はHTTP-Equivによるフォールバック（限定的） -->
+<meta http-equiv="X-Content-Type-Options" content="nosniff">
+<meta http-equiv="Referrer-Policy" content="no-referrer">
+</head>
+<body>
+
+<!-- PINロックモーダル -->
+<!-- モード選択ダイアログ（初回起動時のみ表示） -->
+<div id="mode-dialog" role="dialog" aria-modal="true" aria-labelledby="mode-dialog-heading">
+  <div id="mode-dialog-box">
+    <h2 id="mode-dialog-heading" data-i18n="modeDialogTitle">どちらのモードで使いますか？</h2>
+    <p data-i18n="modeDialogSub">あとからいつでも変えられます</p>
+    <div class="mode-cards">
+      <button class="mode-card mc-simple" id="btn-choose-simple" aria-label="かんたんモードを選ぶ">
+        <span class="mc-icon" aria-hidden="true">⭐</span>
+        <span class="mc-title" data-i18n="modeSimpleTitle">かんたん</span>
+        <span class="mc-desc" data-i18n="modeSimpleDesc">えらぶ・よむ・ほぞん<br>3つのボタンだけ</span>
+      </button>
+      <button class="mode-card mc-advanced" id="btn-choose-advanced" aria-label="くわしいモードを選ぶ">
+        <span class="mc-icon" aria-hidden="true">🔧</span>
+        <span class="mc-title" data-i18n="modeAdvancedTitle">くわしい</span>
+        <span class="mc-desc" data-i18n="modeAdvancedDesc">かく・けす・せっていも<br>ぜんぶ使える</span>
+      </button>
+    </div>
+    <button id="mode-dialog-skip" data-i18n="modeDialogSkip">このままでOK（くわしいモード）</button>
+  </div>
+</div>
+
+<div id="pin-modal" role="dialog" aria-modal="true" aria-labelledby="pin-heading">
+  <div id="pin-box">
+    <h2 id="pin-heading">🔒 <span id="pin-title">PINを入力してください</span></h2>
+    <p id="pin-desc">しゅうちゅうモードを解除するにはPINが必要です</p>
+    <div id="pin-dots">
+      <div class="pin-dot" id="pd0"></div>
+      <div class="pin-dot" id="pd1"></div>
+      <div class="pin-dot" id="pd2"></div>
+      <div class="pin-dot" id="pd3"></div>
+    </div>
+    <div id="pin-error" aria-live="assertive"></div>
+    <div id="pin-keypad">
+      <button class="pin-key" data-num="1" aria-label="1">1</button>
+      <button class="pin-key" data-num="2" aria-label="2">2</button>
+      <button class="pin-key" data-num="3" aria-label="3">3</button>
+      <button class="pin-key" data-num="4" aria-label="4">4</button>
+      <button class="pin-key" data-num="5" aria-label="5">5</button>
+      <button class="pin-key" data-num="6" aria-label="6">6</button>
+      <button class="pin-key" data-num="7" aria-label="7">7</button>
+      <button class="pin-key" data-num="8" aria-label="8">8</button>
+      <button class="pin-key" data-num="9" aria-label="9">9</button>
+      <button class="pin-key" data-num="del" aria-label="けす（バックスペース）" style="font-size:.9rem;">⌫</button>
+      <button class="pin-key" data-num="0" aria-label="0">0</button>
+      <button class="pin-key" data-num="ok" aria-label="かくてい（OK）" style="background:var(--clr-main);color:#fff;border-color:var(--clr-main);">OK</button>
+    </div>
+    <div id="pin-setup-area" style="display:none;">
+      <p style="font-size:.875rem;color:var(--text-sub);">新しい4桁PINを入力してください（保護者の方が設定）</p>
+      <input type="password" id="pin-input-set" maxlength="4" pattern="[0-9]{4}" inputmode="numeric" placeholder="0000">
+      <button id="btn-pin-set">PINを設定する</button>
+      <button id="btn-pin-cancel">キャンセル</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- 確認ダイアログ -->
+<div id="confirm-modal" role="alertdialog" aria-modal="true" aria-labelledby="confirm-heading">
+  <div id="confirm-box">
+    <span class="conf-icon" id="confirm-icon">⚠️</span>
+    <h3 id="confirm-heading" id="confirm-title">確認</h3>
+    <p id="confirm-msg"></p>
+    <div class="conf-btns">
+      <button id="btn-conf-ok">はい</button>
+      <button id="btn-conf-cancel">やめる</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- QRスキャナー -->
+<div id="qr-modal" role="dialog" aria-modal="true" aria-label="QRコードスキャナー">
+  <p style="color:#fff;font-weight:700;">📷 QRコードをカメラに映してください</p>
+  <video id="qr-video" autoplay playsinline></video>
+  <button id="qr-close">とじる</button>
+</div>
+
+
+<!-- チュートリアル -->
+<div id="tutorial-overlay"></div>
+
+<div id="offline-banner" role="alert" aria-live="assertive"></div>
+<a href="#main" class="skip-link" data-i18n="skipLink">メインコンテンツへスキップ</a>
+
+<!-- HEADER -->
+<header id="hdr" role="banner" aria-label="アプリヘッダー">
+  <div>
+    <h1>📖 あんしんPDFサポーター</h1>
+    <div class="sub">えらんで・よんで・かける まほうのほん</div>
+  </div>
+  <div id="hdr-right">
+    <button id="dark-toggle" aria-label="ダークモードを切り替える" aria-pressed="false">🌙 ダーク</button>
+    <div id="ftw" title="しゅうちゅうモード">
+      <span class="flbl">🎯 しゅうちゅう</span>
+      <label class="tgl"><input type="checkbox" id="fmtog"><div class="tgl-track"></div></label>
+    </div>
+    <div id="page-info">1 / 1ページ</div>
+  </div>
+</header>
+
+<!-- しゅうちゅうモードバナー -->
+<div id="fbanner">🎯 しゅうちゅうモード　まなびにしゅうちゅうしよう！</div>
+
+<!-- しゅうちゅうモード中：えらんだ文字を表示するフローティングバナー -->
+<div id="focus-sel-banner">
+  <span class="fsbLabel">📝 えらんだ文字</span>
+  <span class="fsbText" id="focus-sel-text"></span>
+</div>
+
+<!-- UPLOAD -->
+<div id="uzone">
+  <div id="ubox">
+    <span class="ico">📂</span>
+    <p><strong>PDFファイルをえらんでね</strong></p>
+    <p class="sm">ここにドラッグ＆ドロップ　または　クリックしてえらぶ</p>
+    <div class="chips">
+      <span class="chip">✅ 教科書・プリント</span>
+      <span class="chip">✅ 問題集</span>
+      <span class="chip">✅ テスト用紙</span>
+      <span class="chip">✅ 読み物</span>
+    </div>
+  </div>
+  <input type="file" id="finput" accept=".pdf">
+  <button id="btn-qr" class="btn-qr-upload" aria-label="QRコードからPDFを読み込む">📷 QRコードで読み込む</button>
+</div>
+
+<!-- MAIN -->
+<main id="main" role="main" aria-label="PDFビューア">
+
+  <div id="fnrow">
+    <span>📄</span>
+    <div id="fntext"></div>
+    <button id="btn-thumb">🗂️ ページいちらん</button>
+    <button id="btn-chg">📂 かえる</button>
+  </div>
+
+  <!-- モード切替バー（PDF読み込み後に表示） -->
+  <div id="mode-switch-bar" role="toolbar" aria-label="モード切替">
+    <span id="mode-label" data-i18n="modeLabelAdvanced">くわしいモード</span>
+    <button id="btn-mode-switch" aria-label="モードを切り替える">
+      <span id="mode-switch-icon">⭐</span>
+      <span id="mode-switch-text" data-i18n="modeToSimple">かんたんモードへ</span>
+    </button>
+  </div>
+
+  <!-- ツールパネル（折りたたみ可能） -->
+  <div id="tool-panel">
+
+  <!-- メインツールバー（常時表示・主操作のみ） -->
+  <div id="toolbar" role="toolbar" aria-label="操作ツールバー">
+    <button class="tbtn on" id="b-sel">🖱️ えらぶ</button>
+    <button class="tbtn" id="b-drw">✏️ かく</button>
+    <button class="tbtn" id="b-ers">🧹 けす</button>
+    <button class="tbtn" id="b-red" disabled aria-label="えらんだ文字を読み上げる">🔊 よむ</button>
+    <button class="tbtn" id="b-stp">⏹️ とめる</button>
+    <button class="tbtn" id="b-save">💾 ほぞん</button>
+    <div class="tool-sep" style="width:2px;height:32px;background:var(--border);border-radius:2px;"></div>
+    <button id="btn-settings" aria-expanded="false" aria-controls="settings-panel" title="せってい">
+      ⚙️ せってい
+      <span id="settings-badge" aria-hidden="true"></span>
+    </button>
+    <div id="mlbl" role="status" aria-live="polite">🖱️ えらぶモード</div>
+  </div>
+
+  <!-- 設定パネル（折りたたみ） -->
+  <div id="settings-panel" aria-hidden="true">
+    <div id="settings-inner">
+
+      <!-- おおきさ -->
+      <div>
+        <div class="sg-label">🔍 おおきさ</div>
+        <div class="sg-row">
+          <div id="size-btns">
+            <button class="sz-btn" data-pct="60">ちいさい</button>
+            <button class="sz-btn" data-pct="70">ちいさめ</button>
+            <button class="sz-btn" data-pct="80">ふつう</button>
+            <button class="sz-btn sz-active" data-pct="90">おおきめ</button>
+            <button class="sz-btn" data-pct="100">おおきい</button>
+          </div>
+          <button id="btn-size-lock" class="unlocked">🔓 じゆう</button>
+        </div>
+      </div>
+
+      <div class="sg-sep"></div>
+
+      <!-- こえ・はやさ -->
+      <div>
+        <div class="sg-label">🗣️ こえ・はやさ</div>
+        <div class="sg-row">
+          <div class="tts-c" id="tts-v">
+            <label for="vs">こえ:</label>
+            <select id="vs"></select>
+          </div>
+          <div class="tts-c">
+            <label>はやさ:</label>
+            <button class="speed-btn sz-btn" data-rate="0.6" aria-pressed="false">ゆっくり</button>
+            <button class="speed-btn sz-btn sz-active" data-rate="0.9" aria-pressed="true">ふつう</button>
+            <button class="speed-btn sz-btn" data-rate="1.4" aria-pressed="false">はやい</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="sg-sep"></div>
+
+      <!-- ペン色 -->
+      <div>
+        <div class="sg-label">🖍️ ペンのいろ</div>
+        <div class="sg-row" id="tts-p">
+          <div id="pen-color-group" role="radiogroup" aria-label="ペンのいろ（カラーUDパターン付き）" style="display:flex;gap:6px;flex-wrap:wrap;">
+        <div class="pdot on" data-color="#4a52d4" style="background:#4a52d4;" title="あお" aria-label="あお（選択中）" role="radio" aria-checked="true" tabindex="0">
+          <svg class="pd-pat" viewBox="0 0 44 44" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <line x1="0" y1="11" x2="44" y2="11" stroke="white" stroke-width="2.5"/>
+            <line x1="0" y1="22" x2="44" y2="22" stroke="white" stroke-width="2.5"/>
+            <line x1="0" y1="33" x2="44" y2="33" stroke="white" stroke-width="2.5"/>
+          </svg>
+          <span class="pd-lbl">あ</span>
+        </div>
+        <div class="pdot" data-color="#e05050" style="background:#e05050;" title="あか" aria-label="あか" role="radio" aria-checked="false" tabindex="0">
+          <svg class="pd-pat" viewBox="0 0 44 44" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <line x1="0" y1="0" x2="44" y2="44" stroke="white" stroke-width="2.5"/>
+            <line x1="0" y1="22" x2="22" y2="44" stroke="white" stroke-width="2.5"/>
+            <line x1="22" y1="0" x2="44" y2="22" stroke="white" stroke-width="2.5"/>
+          </svg>
+          <span class="pd-lbl">か</span>
+        </div>
+        <div class="pdot" data-color="#3cb371" style="background:#3cb371;" title="みどり" aria-label="みどり" role="radio" aria-checked="false" tabindex="0">
+          <svg class="pd-pat" viewBox="0 0 44 44" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <line x1="0" y1="11" x2="44" y2="11" stroke="white" stroke-width="2.5"/>
+            <line x1="0" y1="22" x2="44" y2="22" stroke="white" stroke-width="2.5"/>
+            <line x1="0" y1="33" x2="44" y2="33" stroke="white" stroke-width="2.5"/>
+            <line x1="11" y1="0" x2="11" y2="44" stroke="white" stroke-width="2.5"/>
+            <line x1="22" y1="0" x2="22" y2="44" stroke="white" stroke-width="2.5"/>
+            <line x1="33" y1="0" x2="33" y2="44" stroke="white" stroke-width="2.5"/>
+          </svg>
+          <span class="pd-lbl">み</span>
+        </div>
+        <div class="pdot" data-color="#e07000" style="background:#e07000;" title="オレンジ" aria-label="オレンジ" role="radio" aria-checked="false" tabindex="0">
+          <svg class="pd-pat" viewBox="0 0 44 44" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <circle cx="11" cy="11" r="4" fill="white"/>
+            <circle cx="33" cy="11" r="4" fill="white"/>
+            <circle cx="11" cy="33" r="4" fill="white"/>
+            <circle cx="33" cy="33" r="4" fill="white"/>
+            <circle cx="22" cy="22" r="4" fill="white"/>
+          </svg>
+          <span class="pd-lbl">橙</span>
+        </div>
+        <div class="pdot" data-color="#e6c800" style="background:#e6c800;" title="きいろ" aria-label="きいろ" role="radio" aria-checked="false" tabindex="0">
+          <svg class="pd-pat" viewBox="0 0 44 44" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <line x1="0" y1="0" x2="44" y2="44" stroke="white" stroke-width="2.5"/>
+            <line x1="44" y1="0" x2="0" y2="44" stroke="white" stroke-width="2.5"/>
+          </svg>
+          <span class="pd-lbl" style="color:rgba(0,0,0,.7);text-shadow:none;">き</span>
+        </div>
+        <div class="pdot" data-color="#222" style="background:#222;" title="くろ" aria-label="くろ" role="radio" aria-checked="false" tabindex="0">
+          <svg class="pd-pat" viewBox="0 0 44 44" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <line x1="8" y1="0" x2="8" y2="44" stroke="white" stroke-width="2"/>
+            <line x1="22" y1="0" x2="22" y2="44" stroke="white" stroke-width="2"/>
+            <line x1="36" y1="0" x2="36" y2="44" stroke="white" stroke-width="2"/>
+          </svg>
+          <span class="pd-lbl">黒</span>
+        </div>
+      </div>
+      </div>
+
+      <div class="sg-sep"></div>
+
+      <!-- ふりがな・よみやすさ -->
+      <div>
+        <div class="sg-label">📖 ふりがな・よみやすさ</div>
+        <div class="sg-row">
+          <div class="tts-c">
+            <label for="btn-ruby">ふりがな:</label>
+            <button class="sz-btn" id="btn-ruby" aria-pressed="false" aria-label="ふりがなの表示を切り替える">OFF</button>
+          </div>
+          <div class="tts-c">
+            <label>よみやすさ:</label>
+            <button class="sz-btn sz-active" data-spacing="normal" aria-pressed="true">ふつう</button>
+            <button class="sz-btn" data-spacing="wide" aria-pressed="false">ひろめ</button>
+            <button class="sz-btn" data-spacing="wider" aria-pressed="false">ひろい</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="sg-sep"></div>
+
+      <!-- 背景色オーバーレイ（カラーUD） -->
+      <div>
+        <div class="sg-label">🎨 よみやすいいろ（はいけい）</div>
+        <div class="sg-row" id="bgs">
+          <div role="radiogroup" aria-label="背景オーバーレイカラー" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <button class="overlay-btn ov-on" data-ov="none"       aria-label="なし（オーバーレイ無効）" aria-pressed="true"  title="なし"    style="background:transparent;border:2px solid var(--border);"></button>
+            <button class="overlay-btn"       data-ov="rgba(255,255,200,.45)" aria-label="クリーム色（目に優しい）"   aria-pressed="false" title="クリーム"  style="background:#ffffc8;"></button>
+            <button class="overlay-btn"       data-ov="rgba(200,235,255,.45)" aria-label="水色（ディスレクシア対応）" aria-pressed="false" title="みずいろ"  style="background:#c8ebff;"></button>
+            <button class="overlay-btn"       data-ov="rgba(200,255,210,.45)" aria-label="薄緑（コントラスト軽減）"   aria-pressed="false" title="うすみどり" style="background:#c8ffd2;"></button>
+            <button class="overlay-btn"       data-ov="rgba(255,220,200,.45)" aria-label="ピーチ（暖色系）"          aria-pressed="false" title="ピーチ"    style="background:#ffdcc8;"></button>
+            <button class="overlay-btn"       data-ov="rgba(50,50,50,.18)"    aria-label="グレー（暗め）"            aria-pressed="false" title="グレー"    style="background:#888;"></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="sg-sep"></div>
+
+      <!-- もどす・やりなおす・ループ -->
+      <div>
+        <div class="sg-label">↩️ もどす・くりかえし</div>
+        <div class="sg-row">
+          <button class="tbtn" id="b-undo" disabled aria-label="ひとつ前に戻す" style="background:linear-gradient(135deg,var(--clr-main),var(--clr-main-dk));">↩️ もどす</button>
+          <button class="tbtn" id="b-redo" disabled aria-label="やり直す" style="background:linear-gradient(135deg,#a06bff,#7a4acc);">↪️ やりなおす</button>
+          <button class="tbtn" id="b-loop" aria-pressed="false" aria-label="繰り返し読み上げ" title="くりかえし">🔁 くりかえし</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+
+  <!-- えらんだ文字ボックス（読み上げ対象テキストの表示） -->
+  <div id="stbox">
+    <div id="stlbl">📝 えらんだ文字（ここをよみあげます）</div>
+    <div id="stcont" aria-live="off" aria-atomic="true">← まず「えらぶ」をおして、よみたい文字をかこんでね 🎯</div>
+  </div>
+
+  </div><!-- /tool-panel -->
+
+  <div id="vc">
+    <div id="cw">
+      <canvas id="cv" role="img" aria-label="PDFの表示エリア" aria-describedby="stcont"></canvas>
+      <div id="tl"></div>
+      <div id="sb"></div>
+      <canvas id="dl"></canvas>
+      <canvas id="ol"></canvas>
+      <div id="color-overlay"></div>
+      <div id="loupe"><canvas id="loupe-cv"></canvas></div>
+      <!-- スワイプヒント -->
+      <div class="swipe-hint" id="sh-l">◀</div>
+      <div class="swipe-hint" id="sh-r">▶</div>
+    </div>
+  </div>
+
+</main><!-- /main -->
+
+<!-- 右上固定：⚙️トグル＋フクロウ（縦並び） -->
+<div id="top-right-btns">
+  <button id="panel-toggle" title="ツールをひらく／とじる">
+    <span class="tog-icon">⚙️</span>
+  </button>
+  <div id="mascot" title="ヘルプ">🦉</div>
+</div>
+<div id="panel-badge"></div>
+<div id="mbub">
+  <strong>つかいかた！</strong><br>
+  ① 「えらぶ」で文字をかこむ<br>
+  ② 「よむ」でよみあげ<br>
+  ③ 「かく」でメモ書き<br>
+  ④ 「けす」でメモ消去<br>
+  ⑤ 矢印かスワイプでページ移動<br>
+  ⑥ 「ほぞん」でメモを保存<br>
+  <small style="opacity:.8">⌨ ←→キー：ページ移動 / Space：停止</small>
+</div>
+
+<!-- しゅうちゅうモード用ミニバー（よむ・とめるのみ） -->
+<div id="mini-bar" role="toolbar" aria-label="集中モード操作バー">
+  <!-- ナビ（読み上げ停止中のみ表示） -->
+  <button class="mb-nav" id="mb-prev" aria-label="前のページへ" title="まえへ">
+    <span class="mn-i" aria-hidden="true">◀</span>
+    <span class="mn-l">まえ</span>
+  </button>
+  <button class="mb-nav" id="mb-next" aria-label="次のページへ" title="つぎへ">
+    <span class="mn-i" aria-hidden="true">▶</span>
+    <span class="mn-l">つぎ</span>
+  </button>
+  <div class="mb-sep" aria-hidden="true"></div>
+  <!-- 読み上げ操作 -->
+  <button class="tbtn" id="mb-red" disabled style="min-width:80px">🔊 よむ</button>
+  <button class="tbtn" id="mb-stp" style="display:none;min-width:80px">⏹️ とめる</button>
+  <!-- つづきから（停止位置がある場合のみ表示） -->
+  <button id="mb-resume" aria-label="停止した位置から読み上げを再開">▶ つづきから</button>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav id="bnav" role="navigation" aria-label="ページナビゲーション">
+  <button class="nb" id="bn-f" aria-label="最初のページへ" disabled><span class="ni" aria-hidden="true">⏮️</span><span class="nl">さいしょ</span></button>
+  <button class="nb" id="bn-p" aria-label="前のページへ" disabled><span class="ni" aria-hidden="true">◀️</span><span class="nl">まえへ</span></button>
+  <div id="pd" aria-live="polite" aria-atomic="true">1 / 1</div>
+  <button class="nb" id="bn-n" aria-label="次のページへ"><span class="ni" aria-hidden="true">▶️</span><span class="nl">つぎへ</span></button>
+  <button class="nb" id="bn-l" aria-label="最後のページへ"><span class="ni" aria-hidden="true">⏭️</span><span class="nl">さいご</span></button>
+</nav>
+
+<!-- THUMBNAIL PANEL -->
+<div id="thumb-panel" role="dialog" aria-modal="true" aria-label="ページサムネイル一覧">
+  <div id="thumb-inner">
+    <div id="thumb-header">
+      <h2>🗂️ ページいちらん</h2>
+      <button id="thumb-close">✕ とじる</button>
+    </div>
+    <div id="thumb-grid"></div>
+  </div>
+</div>
+
+<!-- ERROR MODAL -->
+<div id="err-modal" role="alertdialog" aria-modal="true" aria-labelledby="err-title" aria-describedby="err-msg">
+  <div id="err-box">
+    <span id="err-icon" aria-hidden="true">😢</span>
+    <h2 id="err-title">ひらけませんでした</h2>
+    <div id="err-msg">このPDFはひらけませんでした。<br>せんせいやおうちのひとをよびましょう！</div>
+    <button id="err-ok">OK</button>
+  </div>
+</div>
+
+<div id="ldo"><div class="spin"></div><div id="lt">よみこんでいます...</div></div>
+<div id="sr-status" aria-live="polite" aria-atomic="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;"></div>
+<div id="toast"></div>
+
+<!-- =====================================================================
+   JAVASCRIPT
+===================================================================== -->
+
+
+<!-- =====================================================================
+   統合同意モーダル（利用規約 + Cookie）
+===================================================================== -->
+<div id="consent-modal" role="dialog" aria-modal="true" aria-labelledby="consent-heading">
+  <div id="consent-box">
+    <h2 id="consent-heading">📋 <span data-i18n="consentTitle">はじめにお読みください</span></h2>
+    <div class="scroll-area" tabindex="0">
+      <h3 data-i18n="termsTitle">■ 利用規約</h3>
+      <p data-i18n="termsBody">本サービスは学習目的のみにご利用ください。著作権のあるPDFを無断で第三者と共有することは禁止します。18歳未満の方は保護者の同意のうえご利用ください。当社は法令上の責任を除き、利用による損害について責任を負いません。</p>
+      <h3 data-i18n="ppTitle">■ プライバシーポリシー</h3>
+      <p data-i18n="ppBody">Google Analytics 4によりアクセス情報（ページビュー・利用時間・デバイス情報等）を収集します。個人を特定する情報は収集しません。収集データはサービス改善のみに使用し、第三者への販売は行いません。</p>
+      <h3 data-i18n="externalTitle">■ 外部送信規律</h3>
+      <p data-i18n="externalBody">送信先：Google Analytics 4（アクセス解析）・Google Fonts・Cloudflare CDN・Web Speech API（端末内処理のみ）</p>
+      <h3 data-i18n="tokushoTitle">■ 特定商取引法に基づく表記</h3>
+      <p>販売業者：株式会社UD教育社　所在地：〒142-0064 東京都品川区旗の台3-10-2<br>
+      連絡先：<a href="mailto:info@ud-education.com">info@ud-education.com</a>　販売価格：現在無料（将来的に有料プランを導入する可能性があります）</p>
+    </div>
+
+    <label class="consent-row">
+      <input type="checkbox" id="terms-chk" aria-required="true">
+      <span data-i18n="termsCheck">利用規約・プライバシーポリシーを読み、内容に同意します（必須）</span>
+    </label>
+    <label class="consent-row">
+      <input type="checkbox" id="cookie-chk">
+      <span data-i18n="cookieCheck">Cookie（アクセス解析）の使用に同意します <span class="opt-badge">任意</span></span>
+    </label>
+
+    <button id="btn-consent-agree" disabled data-i18n="consentBtn">同意してはじめる</button>
+  </div>
+</div>
+
+<!-- =====================================================================
+   お知らせモーダル
+===================================================================== -->
+<div id="notice-modal" role="dialog" aria-modal="true" aria-labelledby="notice-heading">
+  <div id="notice-box">
+    <div class="notice-header">
+      <span class="notice-icon">📢</span>
+      <h2 id="notice-heading" data-i18n="noticeTitle">ご利用ありがとうございます</h2>
+    </div>
+    <div class="notice-body">
+      <p data-i18n="noticeThanks">本サービスは、子どもたちとシニアの方の学びを支えるため、無料で公開しています。<br>ぜひ本サイトをブックマークして、いつでもご利用ください！</p>
+      <div class="notice-plan">
+        <p><strong>📅 今後の予定</strong></p>
+        <p data-i18n="noticePlan1">〜2026年12月：全機能【広告なし】で利用可能</p>
+        <p data-i18n="noticePlan2">2027年1月〜：初回起動時に1日1回の広告を予定</p>
+        <p data-i18n="noticePaid" style="margin-top:6px;">広告なし版（買い切り・1,100円予定）も準備中です。</p>
+      </div>
+    </div>
+
+    <details id="notice-story">
+      <summary data-i18n="storyToggle">▼ このアプリが生まれた理由</summary>
+      <div class="story-body">
+        <strong data-i18n="storyTitle">ひとりの声から生まれたアプリ</strong><br><br>
+        <span data-i18n="storyBody">「印刷機がないのでPDF教材の購入をためらってしまう」——たったひとつのお声が、このアプリを生みました。デジタルが苦手な方でも迷わずPDF教材を使えるように。UD教育社の初めてのWebサービスに、その願いを込めています。</span>
+        <br><br><strong>UD教育社より</strong>
+      </div>
+    </details>
+
+    <div class="notice-footer">
+      <button id="btn-notice-close" data-i18n="noticeClose">了解しました（閉じる）</button>
+      <label class="notice-nevershow">
+        <input type="checkbox" id="notice-never-chk">
+        <span data-i18n="noticeNever">今後この表示をしない</span>
+      </label>
+    </div>
+  </div>
+</div>
+
+<!-- フォールバック音声バナー -->
+<div id="tts-fallback" role="alert">
+  <strong>⚠️ <span data-i18n="ttsFallbackTitle">読み上げ機能が使えません</span></strong><br>
+  <span data-i18n="ttsFallbackBody">お使いのブラウザは音声読み上げ（Web Speech API）に対応していません。Chrome・Safari・Edge の最新版でご利用ください。</span>
+</div>
+
+<!-- =====================================================================
+   フッター
+===================================================================== -->
+<footer id="site-footer" role="contentinfo">
+  <div class="fi">
+    <nav class="fnav" aria-label="法的情報">
+      <button class="flnk" data-legal="privacy" data-i18n="footerPP">プライバシーポリシー</button>
+      <button class="flnk" data-legal="terms" data-i18n="footerTerms">利用規約</button>
+      <button class="flnk" data-legal="tokusho" data-i18n="footerTokusho">特定商取引法</button>
+      <button class="flnk" data-legal="a11y" data-i18n="footerA11y">アクセシビリティ</button>
+      <button class="flnk" data-legal="env" data-i18n="footerEnv">推奨環境</button>
+      <a class="flnk" href="mailto:info@ud-education.com" data-i18n="footerContact">お問い合わせ</a>
+    </nav>
+    <div class="fcopy">© 2025 株式会社UD教育社</div>
+  </div>
+</footer>
+
+<!-- 法的情報ポップアップ -->
+<div id="legal-modal" role="dialog" aria-modal="true" aria-labelledby="legal-title">
+  <div id="legal-box">
+    <div id="legal-header">
+      <h2 id="legal-title">プライバシーポリシー</h2>
+      <button id="legal-close" aria-label="閉じる">✕</button>
+    </div>
+    <div id="legal-body"></div>
+  </div>
+</div>
+<!-- ============================================================
+     外部スクリプト（読み込み順を守ること）
+     1. kanji.js  — 漢字辞書・ふりがな関数
+     2. i18n.js   — 翻訳辞書・言語適用
+     3. app.js    — メインロジック
+============================================================ -->
+<script src="kanji.js"></script>
+<script src="i18n.js"></script>
+<script src="app.js"></script>
+
+<!-- Sentry エラー監視
+     SENTRY_DSN は Netlify 環境変数で注入するか、デプロイ前にここを書き換えてください
+     ★ 設定方法: sentry.io でプロジェクト作成 → DSN をコピー → 下行の YOUR_SENTRY_DSN を差し替え
+     本番環境への展開後は Console エラーが自動収集されます -->
+<script
+  src="https://browser.sentry-cdn.com/8.28.0/bundle.min.js"
+  crossorigin="anonymous"
+></script>
+<script>
+if (window.Sentry && typeof Sentry.init === 'function') {
+  if ('YOUR_SENTRY_DSN' === 'YOUR_SENTRY_DSN') {} else
+  Sentry.init({
+    dsn: 'YOUR_SENTRY_DSN',
+    environment: window.location.hostname === 'localhost' ? 'development' : 'production',
+    release: 'anshin-pdf@3.0.0',
+    tracesSampleRate: 0.2,
+    ignoreErrors: [
+      'ResizeObserver loop limit exceeded',
+      'Non-Error promise rejection',
+    ],
+    beforeSend(event) {
+      // ローカル開発中は送信しない
+      if (window.location.hostname === 'localhost') return null;
+      return event;
+    },
+  });
+}
+</script>
+
+</body>
+</html>
